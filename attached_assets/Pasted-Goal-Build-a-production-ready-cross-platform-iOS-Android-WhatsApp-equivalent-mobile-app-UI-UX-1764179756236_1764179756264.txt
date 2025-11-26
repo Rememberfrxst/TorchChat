@@ -1,0 +1,175 @@
+Goal: Build a production-ready, cross-platform (iOS + Android) WhatsApp-equivalent mobile app (UI/UX, realtime messaging, media, voice & video calling, push notifications, contact sync, deployment) using modern, scalable, auditable technologies. Replicate WhatsApp’s UX fidelity and realtime guarantees. Produce runnable repo, infra code, CI, docs, and step-by-step deployment. Do not ask strategy questions — implement all phases sequentially and produce artifacts listed in Deliverables.
+
+High-level constraints & requirements
+
+Platform: Expo (React Native + TypeScript) with EAS Build for native modules. Provide instructions to eject/prepare custom dev client as needed.
+
+Backend: Use an Erlang/Elixir (recommended: Elixir + Phoenix) style highly concurrent message backend design or implement equivalent with Node.js + Fastify + Redis pub/sub if agent cannot deliver Elixir. Backend must support horizontal scaling, low latency pub/sub, and persistent storage.
+
+Realtime: WebSocket-based signaling for app realtime; message persistence in DB with real-time listeners. Support offline / sync semantics.
+
+Database: Use PostgreSQL for relational data + Redis for pub/sub & transient state. Provide schema mapping equal to professional messaging systems:
+
+users, devices, contacts, chats, chat_members, messages, media_objects, message_statuses, calls, sessions, audit_logs.
+
+Media storage & CDN: S3-compatible storage with signed URLs + CloudFront/Cloud CDN. Thumbnails and transcoding pipeline for images/video.
+
+Calling: Use WebRTC + SFU (Mediasoup / Janus) OR managed provider (Agora / Twilio) with full code for both options; default to Agora for fastest Expo integration but include SFU design docs/code for self-host.
+
+E2EE: Implement Signal protocol for end-to-end encryption of 1:1 messages (use existing libraries). Provide a non-E2EE mode for group chats if full Signal is infeasible; clearly document tradeoffs.
+
+Push Notifications: Expo Notifications + FCM/APNs via server. For incoming calls, use VoIP notifications on iOS (CallKit/PushKit integration) and high-priority FCM on Android.
+
+Compliance & Security: Firebase Rules not acceptable as only protection — implement robust server ACLs, RBAC, input validation, transport TLS, at-rest encryption for media, GDPR-ready user deletion flows, and audit logging.
+
+UX Fidelity: Pixel-accurate screens for Chats, ChatScreen, Calls, Contacts, Settings, and Status. Implement micro-interactions and animations matching WhatsApp behavior.
+
+Phase A — Inspect & Replicate WhatsApp UI (Agent Task)
+
+Crawl and analyze WhatsApp mobile screens (visual structure, spacing, icons, fonts, button sizes, colors). Produce a UI spec:
+
+Exact component list, layout rules, visual token set (colors, spacing, fonts), and behavior matrix (gesture/animation per component).
+
+Create Figma-style component inventory (can be JSON/MD describing components) and sample screen mockups (React Native code components that visually match).
+
+Deliver: ui-spec.md, components/ React Native UI components (reusable), and storybook snapshots or sample screens.
+
+Phase B — Phase 1 Implementation (Realtime Chat)
+
+Implement end-to-end production code for realtime chats.
+
+Backend
+
+API: Auth, Users, Contacts, Chats, Messages, Media upload endpoints, MessageStatus endpoint, Call signaling endpoints.
+
+Realtime: WebSocket server (Phoenix Channels or socket.io) with Redis pub/sub for multi-instance message delivery.
+
+DB schema migration scripts (SQL).
+
+Message model: content (text), attachments array (media ids), senderId, chatId, createdAt (server ts), messageUuid, encryption metadata (if E2EE).
+
+MessageStatus: sent, delivered, seen per recipient.
+
+Idempotency keys for send API.
+
+Mobile
+
+Replace all mock data: AuthContext → production Auth (JWT via backend + refresh tokens). Implement OTP phone auth flow (or fallback email).
+
+DataContext → subscribe to realtime messages via WebSocket; also reconcile with REST for paging & re-sync.
+
+Chat UI: FlatList inverted, getItemLayout, virtualization, message grouping, date separators, quick reply, long-press menu, swipe-to-reply.
+
+Media: direct signed upload to S3, client shows local optimistic message until server confirms.
+
+Typing indicator: realtime presence messages and ephemeral TTL.
+
+Offline: local DB (Realm or SQLite) sync strategy; show cached messages instantly and sync in background.
+
+Tests: unit tests + E2E test scenarios for message send/receive.
+
+Deliverables (Phase 1)
+
+Backend repo + migrations + Dockerfile + k8s manifests (or Cloud Run deploy scripts).
+
+Mobile repo with working chat flows, real data, and test users.
+
+Postman collection / API docs + runbook for local dev.
+
+Phase C — Phase 2 Implementation (Voice & Video Calling)
+
+Implement both managed and self-hosted options; default integrate Agora for immediate demo.
+
+Signaling
+
+calls collection/service with states: ringing, accepted, rejected, missed, ended.
+
+Provide code to create call session, notify callee (push + realtime), accept/decline, join channel.
+
+Media
+
+Agora integration instruct/EAS config + example screens and permission flows.
+
+SFU option: Mediasoup server setup + Docker + sample routing code; implement token authentication for channels.
+
+Call UX
+
+Incoming call modal (foreground + background via Push), CallKit integration on iOS, foreground overlay, local/remote video tiles, controls (mute, video off, flip camera, speaker), active call timer, reconnection logic.
+
+Edge cases
+
+Network flaps, low bandwidth handling (bitrate adaptation), multiple concurrent calls, device wake/lock handling.
+
+Deliverables (Phase 2)
+
+Call server code (signaling) + Agora integration in mobile.
+
+Mediasoup example infra + scripts (optional).
+
+Automated tests for call connect/accept/end and push flows.
+
+Phase D — Phase 3 (Polish, Notifications, Launch)
+
+Push token lifecycle management, server functions to send pushes on message/call.
+
+Contact sync (expo-contacts), phone normalization, matching algorithm with server.
+
+App settings: privacy (block/report), data export, account deletion.
+
+Analytics, Sentry, Prometheus/Grafana logging, audit trails.
+
+App store requirements: privacy policy text, data safety, screenshots/video.
+
+EAS production profiles, CI (GitHub Actions) pipelines for building and uploading to Play/App Store.
+
+Provide step-by-step publish guide (including CallKit entitlements & Push setup).
+
+Non-functional requirements & acceptance criteria
+
+Latency: message appear <200ms in local network, <1s over normal mobile internet (realistic).
+
+Scalability: design supports horizontal scaling; provide benchmark plan.
+
+Security: server and mobile pass basic security audit checklist included in repo.
+
+UX parity: visually indistinguishable from WhatsApp for core screens (Chats, ChatScreen, Calls).
+
+Documentation: architecture doc, infra runbook, developer onboarding, testing checklist, rollback plan.
+
+Delivery: after each phase push a changelog and test plan; include automated scripts to seed test users and demo data.
+
+Implementation constraints for the agent
+
+Use TypeScript across mobile + backend where feasible.
+
+All secrets (API keys) must be parameterized and not committed.
+
+Provide Terraform / Helm / Docker Compose for reproducible infra.
+
+Provide migration path from managed calling (Agora) → self-hosted SFU with config scripts.
+
+If any third-party paid services are used (Agora, Twilio), provide alternate OSS paths (Mediasoup + Coturn) with setup steps.
+
+Final output expected from agent (per phase)
+
+Full code repos (mobile + backend + infra) with README step-by-step local dev + production deploy.
+
+UI spec + component library matching WhatsApp.
+
+DB schema + migration files.
+
+Automated tests and manual QA checklist.
+
+Build pipelines + EAS profiles + store submission checklist.
+
+Ops runbook: scaling, monitoring, incident response.
+
+Security audit checklist & data privacy compliance notes.
+
+Extra: immediate run tasks (do these first, non-blocking)
+
+Produce ui-spec.md and components snapshot.
+
+Create backend minimal proto: auth + chat send + websocket echo and mobile sample to connect and show messages.
+
+Provide EAS build config and any native entitlement instructions for iOS VoIP.
