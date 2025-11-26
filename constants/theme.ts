@@ -1,30 +1,52 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
+const whatsappGreen = "#25D366";
+const whatsappTeal = "#075E54";
 
 export const Colors = {
   light: {
-    text: "#11181C",
+    text: "#303030",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    tabIconDefault: "#8E8E93",
+    tabIconSelected: whatsappGreen,
+    link: "#34B7F1",
+    backgroundRoot: "#FFFFFF",
+    backgroundDefault: "#F0F0F0",
+    backgroundSecondary: "#E5DDD5",
+    backgroundTertiary: "#DCF8C6",
+    primary: whatsappGreen,
+    teal: whatsappTeal,
+    lightGreen: "#DCF8C6",
+    blue: "#34B7F1",
+    red: "#FF3B30",
+    yellow: "#FFC107",
+    gray: "#8E8E93",
+    lightGray: "#F0F0F0",
+    darkGray: "#303030",
+    messageBubbleOutgoing: "#DCF8C6",
+    messageBubbleIncoming: "#FFFFFF",
   },
   dark: {
     text: "#ECEDEE",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    tabIconDefault: "#8E8E93",
+    tabIconSelected: whatsappGreen,
+    link: "#34B7F1",
+    backgroundRoot: "#0B141A",
+    backgroundDefault: "#1F2C34",
+    backgroundSecondary: "#2A3942",
+    backgroundTertiary: "#005C4B",
+    primary: whatsappGreen,
+    teal: whatsappTeal,
+    lightGreen: "#005C4B",
+    blue: "#34B7F1",
+    red: "#FF3B30",
+    yellow: "#FFC107",
+    gray: "#8E8E93",
+    lightGray: "#2A3942",
+    darkGray: "#ECEDEE",
+    messageBubbleOutgoing: "#005C4B",
+    messageBubbleIncoming: "#1F2C34",
   },
 };
 
@@ -54,39 +76,24 @@ export const BorderRadius = {
 };
 
 export const Typography = {
-  h1: {
-    fontSize: 32,
-    lineHeight: 40,
-    fontWeight: "700" as const,
-  },
-  h2: {
-    fontSize: 28,
-    lineHeight: 36,
-    fontWeight: "700" as const,
-  },
-  h3: {
-    fontSize: 24,
-    lineHeight: 32,
-    fontWeight: "600" as const,
-  },
-  h4: {
+  title: {
     fontSize: 20,
-    lineHeight: 28,
+    fontWeight: "700" as const,
+  },
+  headline: {
+    fontSize: 17,
     fontWeight: "600" as const,
   },
   body: {
     fontSize: 16,
-    lineHeight: 24,
     fontWeight: "400" as const,
   },
-  small: {
+  subheadline: {
     fontSize: 14,
-    lineHeight: 20,
     fontWeight: "400" as const,
   },
-  link: {
-    fontSize: 16,
-    lineHeight: 24,
+  caption: {
+    fontSize: 12,
     fontWeight: "400" as const,
   },
 };
