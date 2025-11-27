@@ -1,87 +1,91 @@
 import React from "react";
 import { View, Text, StyleSheet, Image } from "react-native";
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/useTheme";
 
 interface AvatarProps {
-  name: string;
-  avatar?: string;
-  size?: number;
-  showOnlineStatus?: boolean;
+    name: string;
+    avatar?: string;
+    size?: number;
+    showBorder?: boolean;
 }
 
-const AVATAR_COLORS = [
-  "#FF6B6B",
-  "#4ECDC4",
-  "#45B7D1",
-  "#FFA07A",
-  "#98D8C8",
-  "#F7DC6F",
-  "#BB8FCE",
-  "#85C1E2",
-  "#F8B739",
-  "#52B788",
-];
+// Generate consistent color from name
+function getAvatarColor(name: string): string {
+    const colors = [
+        "#FF6B6B", // Red
+        "#4ECDC4", // Teal
+        "#45B7D1", // Blue
+        "#FFA07A", // Light Salmon
+        "#98D8C8", // Mint
+        "#F7DC6F", // Yellow
+        "#BB8FCE", // Purple
+        "#85C1E2", // Sky Blue
+        "#F8B739", // Orange
+        "#52B788", // Green
+    ];
 
+    const charCode = name.charCodeAt(0) + name.charCodeAt(name.length - 1);
+    return colors[charCode % colors.length];
+}
+
+// Get initials from name
 function getInitials(name: string): string {
-  const parts = name.trim().split(" ");
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
+    const parts = name.trim().split(" ");
+    if (parts.length >= 2) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
 }
 
-function getColorForName(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-}
+export function Avatar({ name, avatar, size = 48, showBorder = false }: AvatarProps) {
+    const { theme } = useTheme();
+    const backgroundColor = getAvatarColor(name);
+    const initials = getInitials(name);
 
-export function Avatar({ name, avatar, size = 48, showOnlineStatus }: AvatarProps) {
-  const backgroundColor = getColorForName(name);
-  const initials = getInitials(name);
-  const fontSize = size * 0.4;
+    const containerStyle = {
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: avatar ? "transparent" : backgroundColor,
+        borderWidth: showBorder ? 2 : 0,
+        borderColor: "#FFFFFF",
+    };
 
-  return (
-    <View style={[styles.container, { width: size, height: size }]}>
-      {avatar ? (
-        <Image source={{ uri: avatar }} style={[styles.image, { width: size, height: size }]} />
-      ) : (
-        <View style={[styles.placeholder, { backgroundColor, width: size, height: size }]}>
-          <Text style={[styles.initials, { fontSize }]}>{initials}</Text>
+    const textStyle = {
+        fontSize: size * 0.4,
+        color: "#FFFFFF",
+        fontWeight: "600" as const,
+    };
+
+    if (avatar) {
+        return (
+            <View style={[styles.container, containerStyle]}>
+                <Image
+                    source={{ uri: avatar }}
+                    style={[styles.image, { width: size, height: size, borderRadius: size / 2 }]}
+                    resizeMode="cover"
+                />
+            </View>
+        );
+    }
+
+    return (
+        <View style={[styles.container, styles.placeholder, containerStyle]}>
+            <Text style={textStyle}>{initials}</Text>
         </View>
-      )}
-      {showOnlineStatus ? <View style={styles.onlineIndicator} /> : null}
-    </View>
-  );
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: "relative",
-  },
-  image: {
-    borderRadius: 9999,
-  },
-  placeholder: {
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  initials: {
-    color: "#FFFFFF",
-    fontWeight: "600",
-  },
-  onlineIndicator: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: "#25D366",
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
-  },
+    container: {
+        overflow: "hidden",
+    },
+    placeholder: {
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    image: {
+        width: "100%",
+        height: "100%",
+    },
 });

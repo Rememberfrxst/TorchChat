@@ -1,100 +1,129 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { Typography, Spacing, BorderRadius } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
+import { Spacing, Typography } from "@/constants/theme";
 
 interface MessageBubbleProps {
-  text: string;
-  isSent: boolean;
-  timestamp: string;
-  status?: "pending" | "sent" | "delivered" | "read";
+    text: string;
+    isSent: boolean;
+    timestamp: string;
+    status?: "pending" | "sent" | "delivered" | "read";
+    showTail?: boolean;
 }
 
-export function MessageBubble({ text, isSent, timestamp, status = "sent" }: MessageBubbleProps) {
-  const { theme } = useTheme();
+export function MessageBubble({
+    text,
+    isSent,
+    timestamp,
+    status = "sent",
+    showTail = true,
+}: MessageBubbleProps) {
+    const { theme } = useTheme();
 
-  const getStatusIcon = () => {
-    if (!isSent) return null;
-    
-    switch (status) {
-      case "pending":
-        return <Feather name="clock" size={14} color={theme.gray} />;
-      case "sent":
-        return <Feather name="check" size={14} color={theme.gray} />;
-      case "delivered":
-        return (
-          <View style={{ flexDirection: "row", marginLeft: -6 }}>
-            <Feather name="check" size={14} color={theme.gray} />
-            <Feather name="check" size={14} color={theme.gray} />
-          </View>
-        );
-      case "read":
-        return (
-          <View style={{ flexDirection: "row", marginLeft: -6 }}>
-            <Feather name="check" size={14} color={theme.blue} />
-            <Feather name="check" size={14} color={theme.blue} />
-          </View>
-        );
-    }
-  };
+    const bubbleStyle = {
+        backgroundColor: isSent ? "#DCF8C6" : theme.backgroundSecondary,
+        alignSelf: isSent ? ("flex-end" as const) : ("flex-start" as const),
+        borderTopLeftRadius: isSent || !showTail ? 12 : 4,
+        borderTopRightRadius: !isSent || !showTail ? 12 : 4,
+        borderBottomLeftRadius: 12,
+        borderBottomRightRadius: 12,
+    };
 
-  return (
-    <View
-      style={[
-        styles.container,
-        isSent ? styles.sentContainer : styles.receivedContainer,
-      ]}
-    >
-      <View
-        style={[
-          styles.bubble,
-          {
-            backgroundColor: isSent
-              ? theme.messageBubbleOutgoing
-              : theme.messageBubbleIncoming,
-          },
-        ]}
-      >
-        <Text style={[styles.text, { color: theme.text }]}>{text}</Text>
-        <View style={styles.footer}>
-          <Text style={[styles.timestamp, { color: theme.gray }]}>{timestamp}</Text>
-          {getStatusIcon()}
+    const textStyle = {
+        color: isSent ? "#000000" : theme.text,
+    };
+
+    const renderStatus = () => {
+        if (!isSent) return null;
+
+        let iconName: keyof typeof Feather.glyphMap = "check";
+        let iconColor = "#8E8E93";
+
+        switch (status) {
+            case "pending":
+                iconName = "clock";
+                iconColor = "#8E8E93";
+                break;
+            case "sent":
+                iconName = "check";
+                iconColor = "#8E8E93";
+                break;
+            case "delivered":
+                iconName = "check";
+                iconColor = "#8E8E93";
+                break;
+            case "read":
+                iconName = "check";
+                iconColor = "#34B7F1";
+                break;
+        }
+
+        return (
+            <View style={styles.statusContainer}>
+                <Feather name={iconName} size={12} color={iconColor} />
+                {(status === "delivered" || status === "read") && (
+                    <Feather
+                        name="check"
+                        size={12}
+                        color={iconColor}
+                        style={styles.doubleCheck}
+                    />
+                )}
+            </View>
+        );
+    };
+
+    return (
+        <View style={[styles.container, { alignSelf: bubbleStyle.alignSelf }]}>
+            <View style={[styles.bubble, bubbleStyle]}>
+                <Text style={[styles.text, textStyle]}>{text}</Text>
+                <View style={styles.footer}>
+                    <Text style={[styles.timestamp, { color: isSent ? "#666666" : theme.gray }]}>
+                        {timestamp}
+                    </Text>
+                    {renderStatus()}
+                </View>
+            </View>
         </View>
-      </View>
-    </View>
-  );
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    marginVertical: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-  },
-  sentContainer: {
-    justifyContent: "flex-end",
-  },
-  receivedContainer: {
-    justifyContent: "flex-start",
-  },
-  bubble: {
-    maxWidth: "75%",
-    borderRadius: BorderRadius.sm,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-  },
-  text: {
-    ...Typography.body,
-    marginBottom: Spacing.xs,
-  },
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 4,
-  },
-  timestamp: {
-    ...Typography.caption,
-  },
+    container: {
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xs,
+        maxWidth: "75%",
+    },
+    bubble: {
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        shadowColor: "#000000",
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 2,
+        elevation: 1,
+    },
+    text: {
+        ...Typography.body,
+        marginBottom: 2,
+    },
+    footer: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        marginTop: 2,
+    },
+    timestamp: {
+        ...Typography.caption,
+        fontSize: 11,
+    },
+    statusContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginLeft: 4,
+    },
+    doubleCheck: {
+        marginLeft: -6,
+    },
 });
